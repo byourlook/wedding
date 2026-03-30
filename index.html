@@ -1,78 +1,93 @@
+HTML
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Штаб Экспедиции</title>
+    <title>Штаб Экспедиции Мурыгиных</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body {
-            background-color: #f4f1ea; /* Цвет старой бумаги */
-            font-family: "Courier New", Courier, monospace;
-            color: #333;
-            padding: 20px;
-        }
-        .form-card {
-            border: 1px solid #d1ccc0;
-            padding: 15px;
-            background: #fffefb;
-            box-shadow: 5px 5px 0px #d1ccc0;
-        }
-        h2 { text-transform: uppercase; border-bottom: 2px solid #333; }
-        label { display: block; margin-top: 15px; font-weight: bold; }
-        input, select, textarea {
-            width: 100%; padding: 8px; margin-top: 5px;
-            border: 1px solid #333; background: transparent;
-            font-family: inherit;
-        }
-        .btn {
-            margin-top: 25px; width: 100%; padding: 15px;
-            background: #333; color: #fff; border: none;
-            cursor: pointer; font-size: 16px;
-        }
+        body { background-color: #f4f1ea; font-family: "Courier New", Courier, monospace; color: #333; padding: 15px; line-height: 1.4; }
+        .form-card { border: 1px solid #d1ccc0; padding: 20px; background: #fffefb; box-shadow: 8px 8px 0px #d1ccc0; }
+        h2 { text-transform: uppercase; border-bottom: 2px solid #333; margin-bottom: 20px; font-size: 1.2em; }
+        label { display: block; margin-top: 15px; font-weight: bold; font-size: 0.9em; }
+        input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #333; background: transparent; font-family: inherit; box-sizing: border-box; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn { margin-top: 30px; width: 100%; padding: 15px; background: #333; color: #fff; border: none; cursor: pointer; font-size: 16px; font-weight: bold; }
         .btn:active { background: #555; }
+        .section-title { background: #333; color: #fff; padding: 5px 10px; margin-top: 25px; font-size: 0.8em; text-transform: uppercase; }
     </style>
 </head>
 <body>
     <div class="form-card">
-        <h2>Листок Участника №1107</h2>
-        <p>Заполните данные для занесения в реестр Росрезерва.</p>
+        <h2>ЛИСТОК УЧАСТНИКА ЭКСПЕДИЦИИ</h2>
         
-        <label>ФИО Исследователя</label>
-        <input type="text" id="fio" placeholder="Иванов Иван Иванович">
+        <label>ФИО (как в реестре)</label>
+        <input type="text" id="fio" placeholder="Иванов Иван">
 
-        <label>Ваш статус</label>
-        <select id="status">
-            <option value="В строю">Иду в экспедицию!</option>
-            <option value="В резерве">Пока уточняю</option>
-            <option value="Отказ">Остаюсь на базе (дома)</option>
+        <div class="section-title">Логистика и транспорт</div>
+        
+        <div class="grid">
+            <div>
+                <label>Дата прибытия</label>
+                <input type="date" id="date_in" value="2026-07-10">
+            </div>
+            <div>
+                <label>Дата отбытия</label>
+                <input type="date" id="date_out" value="2026-07-12">
+            </div>
+        </div>
+
+        <label>Способ заброски (Транспорт)</label>
+        <select id="transport">
+            <option value="Авто">Личный транспорт (Авто)</option>
+            <option value="Поезд">Ж/Д Группа (Поезд)</option>
+            <option value="Самолет">Авиа-отряд (Самолет)</option>
         </select>
 
-        <label>Рацион (Питание)</label>
+        <label>Размещение на базе</label>
+        <select id="housing">
+            <option value="Нужно">Требуется бронь модуля</option>
+            <option value="Свое">Свое снаряжение (Палатка)</option>
+            <option value="Без ночевки">Без ночевки</option>
+        </select>
+
+        <div class="section-title">Довольствие и рацион</div>
+
+        <label>Основное блюдо</label>
         <select id="food">
             <option value="Мясо">Мясной трофей</option>
             <option value="Рыба">Улов дня</option>
-            <option value="Веган">Дары леса (овощи)</option>
+            <option value="Овощи">Дары леса (Веган)</option>
         </select>
 
-        <label>Особые аллергии</label>
-        <textarea id="allergy" rows="2" placeholder="Например: лактоза, орехи..."></textarea>
+        <label>Аллергические реакции / Ограничения</label>
+        <textarea id="allergy" rows="2" placeholder="Нет / Лактоза / Орехи..."></textarea>
 
-        <button class="btn" onclick="sendToBot()">ЗАВЕРШИТЬ РАПОРТ</button>
+        <button class="btn" onclick="sendToBot()">ОТПРАВИТЬ РАПОРТ В ШТАБ</button>
     </div>
 
     <script>
         let tg = window.Telegram.WebApp;
-        tg.expand(); // Расширить на весь экран
+        tg.expand();
 
         function sendToBot() {
             let data = {
                 fio: document.getElementById('fio').value,
-                status: document.getElementById('status').value,
+                date_in: document.getElementById('date_in').value,
+                date_out: document.getElementById('date_out').value,
+                transport: document.getElementById('transport').value,
+                housing: document.getElementById('housing').value,
                 food: document.getElementById('food').value,
                 allergy: document.getElementById('allergy').value
             };
-            tg.sendData(JSON.stringify(data)); // Отправка данных боту
+            
+            if(!data.fio) {
+                alert("Пожалуйста, укажите ФИО для идентификации.");
+                return;
+            }
+            
+            tg.sendData(JSON.stringify(data));
         }
     </script>
 </body>
