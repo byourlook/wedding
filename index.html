@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Штаб Экспедиции</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background-color: #f4f1ea; /* Цвет старой бумаги */
+            font-family: "Courier New", Courier, monospace;
+            color: #333;
+            padding: 20px;
+        }
+        .form-card {
+            border: 1px solid #d1ccc0;
+            padding: 15px;
+            background: #fffefb;
+            box-shadow: 5px 5px 0px #d1ccc0;
+        }
+        h2 { text-transform: uppercase; border-bottom: 2px solid #333; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%; padding: 8px; margin-top: 5px;
+            border: 1px solid #333; background: transparent;
+            font-family: inherit;
+        }
+        .btn {
+            margin-top: 25px; width: 100%; padding: 15px;
+            background: #333; color: #fff; border: none;
+            cursor: pointer; font-size: 16px;
+        }
+        .btn:active { background: #555; }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <h2>Листок Участника №1107</h2>
+        <p>Заполните данные для занесения в реестр Росрезерва.</p>
+        
+        <label>ФИО Исследователя</label>
+        <input type="text" id="fio" placeholder="Иванов Иван Иванович">
+
+        <label>Ваш статус</label>
+        <select id="status">
+            <option value="В строю">Иду в экспедицию!</option>
+            <option value="В резерве">Пока уточняю</option>
+            <option value="Отказ">Остаюсь на базе (дома)</option>
+        </select>
+
+        <label>Рацион (Питание)</label>
+        <select id="food">
+            <option value="Мясо">Мясной трофей</option>
+            <option value="Рыба">Улов дня</option>
+            <option value="Веган">Дары леса (овощи)</option>
+        </select>
+
+        <label>Особые аллергии</label>
+        <textarea id="allergy" rows="2" placeholder="Например: лактоза, орехи..."></textarea>
+
+        <button class="btn" onclick="sendToBot()">ЗАВЕРШИТЬ РАПОРТ</button>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Расширить на весь экран
+
+        function sendToBot() {
+            let data = {
+                fio: document.getElementById('fio').value,
+                status: document.getElementById('status').value,
+                food: document.getElementById('food').value,
+                allergy: document.getElementById('allergy').value
+            };
+            tg.sendData(JSON.stringify(data)); // Отправка данных боту
+        }
+    </script>
+</body>
+</html>
